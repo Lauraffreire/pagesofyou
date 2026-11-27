@@ -1,7 +1,7 @@
 /* Livros fictícios criados para a coleção local da fase 2. */
 const phaseTwoBooks = [
   {
-    id: 'marta', name: 'Marta Vieira', subtitle: 'O jardim à janela',
+    id: 'marta', code: 'POY-DEMO-MARTA', name: 'Marta Vieira', subtitle: 'O jardim à janela',
     category: 'Família', visibility: 'public', color: '#6d795e',
     spine: { format: 'classic', background: '#6d795e', patternColor: '#f7eed5', color: '#fff8e8' },
     memories: [
@@ -10,7 +10,7 @@ const phaseTwoBooks = [
     ]
   },
   {
-    id: 'beatriz', name: 'Beatriz Vale', subtitle: 'À mesa, lugar para mais um',
+    id: 'beatriz', code: 'POY-DEMO-BEATRIZ', name: 'Beatriz Vale', subtitle: 'À mesa, lugar para mais um',
     category: 'Comunidade', visibility: 'public', color: '#28493b',
     spine: { format: 'gold-frame', background: '#18392e', patternColor: '#476454', color: '#f7eed5' },
     memories: [
@@ -19,7 +19,7 @@ const phaseTwoBooks = [
     ]
   },
   {
-    id: 'rui', name: 'Rui Matos', subtitle: 'A cidade a acordar',
+    id: 'rui', code: 'POY-DEMO-RUI', name: 'Rui Matos', subtitle: 'A cidade a acordar',
     category: 'Amigos', visibility: 'public', color: '#4f7569',
     spine: { format: 'ochre-bands', background: '#71998c', patternColor: '#a5beb0', color: '#18392e' },
     memories: [
@@ -28,7 +28,7 @@ const phaseTwoBooks = [
     ]
   },
   {
-    id: 'helena', name: 'Helena Figueira', subtitle: 'Cartas para dias de chuva',
+    id: 'helena', code: 'POY-DEMO-HELENA', name: 'Helena Figueira', subtitle: 'Cartas para dias de chuva',
     category: 'Família', visibility: 'public', color: '#e6ac50', coverInk: '#173b2d',
     spine: { format: 'bands', background: '#e6ac50', patternColor: '#fff0cd', color: '#18392e' },
     memories: [
@@ -37,7 +37,7 @@ const phaseTwoBooks = [
     ]
   },
   {
-    id: 'joana', name: 'Joana Lemos', subtitle: 'Pequenas coisas que duram',
+    id: 'joana', code: 'POY-DEMO-JOANA', name: 'Joana Lemos', subtitle: 'Pequenas coisas que duram',
     category: 'Amigos', visibility: 'public', color: '#858b50',
     spine: { format: 'classic', background: '#909653', patternColor: '#e5dcb8', color: '#fff8e8' },
     memories: [
@@ -46,7 +46,7 @@ const phaseTwoBooks = [
     ]
   },
   {
-    id: 'paulo', name: 'Paulo Neves', subtitle: 'O que a maré traz',
+    id: 'paulo', code: 'POY-DEMO-PAULO', name: 'Paulo Neves', subtitle: 'O que a maré traz',
     category: 'Família', visibility: 'public', color: '#ead3b3', coverInk: '#173b2d',
     spine: { format: 'plain', background: '#ead3b3', color: '#173b2d' },
     memories: [
@@ -55,7 +55,7 @@ const phaseTwoBooks = [
     ]
   },
   {
-    id: 'ines', name: 'Inês Duarte', subtitle: 'A rua onde aprendemos a ouvir',
+    id: 'ines', code: 'POY-DEMO-INES', name: 'Inês Duarte', subtitle: 'A rua onde aprendemos a ouvir',
     category: 'Comunidade', visibility: 'public', color: '#204637',
     spine: { format: 'label', background: '#18392e', patternColor: '#476454', color: '#f7eed5' },
     memories: [

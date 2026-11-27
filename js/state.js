@@ -3,8 +3,7 @@ const user = { id: 'phase-two-demo', name: 'Fase 2' };
 let state = {
   books: structuredClone(phaseTwoBooks).map(book => ({
     ...book,
-    ownerId: user.id,
-    code: 'POY-DEMO-' + book.id.toUpperCase()
+    ownerId: user.id
   })),
   pending: [],
   history: [],
