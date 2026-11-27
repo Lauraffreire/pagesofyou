@@ -1,8 +1,9 @@
 -- Executar apenas no projeto Pages of You Fase 2 (zpiundmxjmxmqeqgujuj).
--- A conta proprietaria deve existir em Authentication > Users antes de executar.
--- A importacao exige uma unica conta confirmada e preserva livros ja existentes.
+-- Indicar abaixo o email da conta proprietária em Authentication > Users.
+-- A importação preserva livros já existentes.
 do $seed$
 declare
+  owner_email constant text := 'SUBSTITUIR_PELO_TEU_EMAIL';
   owner uuid;
   books jsonb := $books$
 [
@@ -535,11 +536,13 @@ declare
 ]
 $books$::jsonb;
 begin
-  if (select count(*) from auth.users where email_confirmed_at is not null) <> 1 then
-    raise exception 'Crie ou confirme uma unica conta no projeto da fase 2 antes de importar.';
+  if (select count(*) from auth.users
+      where lower(email) = lower(trim(owner_email)) and email_confirmed_at is not null) <> 1 then
+    raise exception 'Indique no ficheiro o email de uma conta confirmada do projeto da fase 2.';
   end if;
 
-  select id into strict owner from auth.users where email_confirmed_at is not null;
+  select id into strict owner from auth.users
+    where lower(email) = lower(trim(owner_email)) and email_confirmed_at is not null;
 
   insert into public.poy_books (id, owner_id, visibility, data)
     select book->>'id', owner, book->>'visibility', book || jsonb_build_object('ownerId', owner)
