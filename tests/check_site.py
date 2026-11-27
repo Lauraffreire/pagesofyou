@@ -199,6 +199,51 @@ CHECKS = """
 """
 
 
+
+if not BASELINE:
+    MOCK = """
+window.testErrors = [];
+window.addEventListener('error', error => testErrors.push(error.message));
+window.addEventListener('unhandledrejection', error => testErrors.push(String(error.reason)));
+localStorage.setItem('pages-of-you-v1', JSON.stringify({books: [{name: 'Outro livro'}], pending: []}));
+"""
+    CHECKS = """
+(async () => {
+  const assert = (ok, label) => { if (!ok) throw Error(label); };
+  const navigate = hash => new Promise(resolve => {
+    window.addEventListener('hashchange', resolve, {once: true});
+    location.hash = hash;
+  });
+  const result = document.createElement('pre');
+  result.id = 'test-result';
+  try {
+    const logo = document.querySelector('#landing-title a');
+    assert(document.querySelectorAll('.landing-shelf').length === 3 && logo.hash === '#biblioteca', 'Estante inicial');
+    await navigate(logo.hash);
+    const cards = () => [...document.querySelectorAll('.owned-bookshelves .shelved-book .button')];
+    assert(cards().map(card => card.hash).join(',') === '#livro/marta,#livro/beatriz,#livro/rui,#livro/helena,#livro/joana,#livro/paulo,#livro/ines', 'Sete livros na prateleira da fase 2');
+    const shelf = document.querySelector('.shelved-book-cover');
+    assert(getComputedStyle(shelf, '::after').backgroundImage !== 'none' && cards()[0].textContent === 'Ver livro', 'Prateleira e botão de leitura');
+    const search = document.querySelector('#search');
+    search.value = 'ines';
+    search.dispatchEvent(new Event('input'));
+    assert(cards().length === 1 && cards()[0].hash === '#livro/ines', 'Pesquisa sem acentos');
+    await navigate('#livro/marta');
+    assert(main.textContent.includes('O vaso azul'), 'Primeira memória');
+    document.querySelector('[data-action="next"]').click();
+    assert(main.textContent.includes('A primeira colheita'), 'Segunda memória');
+    await navigate('#livro/ausente');
+    assert(main.querySelector('a').hash === '#biblioteca', 'Livro inexistente');
+    assert(!window.PoyCloud && !testErrors.length, 'Sem Supabase nem erros JavaScript');
+    result.textContent = 'PASS - Estante, livros locais, pesquisa e leitura';
+  } catch (error) {
+    result.textContent = 'FAIL: ' + error.message + ' ' + testErrors.join(' ');
+  }
+  document.body.append(result);
+})();
+"""
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
