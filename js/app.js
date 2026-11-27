@@ -1,39 +1,143 @@
-/* Navegação da estante, pesquisa e leitura. */
+/* Rotas, eventos da aplicação e arranque. Carregar depois dos restantes ficheiros. */
 function render(focus = true) {
-  const { view, id } = route();
-  if (view === 'inicio') home();
-  else if (view === 'livro') reader(id);
-  else if (view === 'sobre') about();
-  else library();
-  if (focus) main.focus();
+  const {
+    view,
+    id
+  } = route();
+  main.dataset.section = ({ criar: 'create', 'meus-livros': 'my-books', recebidas: 'received', pedido: 'received', codigo: 'contribute', contribuir: 'contribute' })[view] || '';
+  if (modal.open) {
+    modalCancel = null;
+    modal.close();
+  }
+  const views = {
+    inicio: home,
+    biblioteca: library,
+    estante: library,
+    livro: () => reader(id),
+    area,
+    'meus-livros': myBooks,
+    recebidas: () => proposals(),
+    enviadas: () => proposals(true),
+    pedido: () => proposalDetail(id),
+    enviado: () => proposalDetail(id, true),
+    codigo: codeForm,
+    criar: createBook,
+    editar: () => editor('book', id),
+    contribuir: () => editor('memory', id),
+    previsualizar: preview,
+    rascunho: () => resumeBookDraft(id),
+    sobre: about
+  };
+  (views[view] || missing)();
+  const titles = {
+    inicio: 'Início',
+    biblioteca: 'Biblioteca',
+    area: 'Área pessoal',
+    criar: 'Criar livro',
+    editar: 'Editar livro',
+    contribuir: 'Adicionar memória',
+    previsualizar: 'Pré-visualização',
+    recebidas: 'Memórias recebidas',
+    enviadas: 'Propostas enviadas'
+  };
+  document.title = (titles[view] || 'Memórias') + ' — Pages of You';
+  activeHash = location.hash || '#inicio';
+  if (focus) {
+    main.focus();
+    window.scrollTo(0, 0);
+  }
 }
 
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
+    if (link.getAttribute('href') === '#conteudo') return;
+    event.preventDefault();
+    navigate(link.getAttribute('href'));
+    return;
+  }
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
-
+  const {
+    action,
+    id
+  } = button.dataset;
   if (button.dataset.filter) {
     filter = button.dataset.filter;
-    document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', item === button));
+    document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed',
+      item === button));
     updateResults();
   }
-  if (button.dataset.action === 'clear-search') {
+  if (action === 'close-modal') closeModal();
+  if (action === 'save-book-draft') await saveBookDraft();
+  if (action === 'delete-book' || action === 'delete-book-draft') deleteSavedBook(id, action === 'delete-book-draft');
+  if (action === 'clear-search') {
     query = '';
     filter = 'Todos';
     library();
     document.querySelector('#search').focus();
   }
-  if (button.dataset.action === 'previous' || button.dataset.action === 'next') {
-    page += button.dataset.action === 'next' ? 1 : -1;
+  if (action === 'previous' || action === 'next') {
+    page += action === 'next' ? 1 : -1;
     reader(route().id);
     main.focus();
   }
-});
+  if (action === 'preview-prev' || action === 'preview-next') {
+    page += action === 'preview-next' ? 1 : -1;
+    preview();
+  }
+  if (action === 'return-editor') {
+    const hash = draft?.kind === 'book' ? (draft.id ? '#editar/' + draft.id : '#criar') :
+      '#contribuir/' + draft?.bookId;
+    navigate(hash, true);
+  }
+  if (action === 'cancel') navigate(route().view === 'contribuir' ? '#livro/' + route().id : route()
+    .view === 'criar' ? '#area' : '#meus-livros');
+  if (action === 'publish') publishDraft();
+  if (action === 'accept' || action === 'reject') decide(id, action === 'accept');
+  if (action === 'withdraw') {
+    const item = state.pending.find(entry => entry.id === id && entry.senderId === user?.id);
+    if (item) confirmDialog('Cancelar este pedido?',
+      'A proposta deixará de estar disponível para revisão. O livro não será alterado.', async () => {
+        if (!await transaction(() => {
+            state.history.push({
+              ...item,
+              status: 'cancelled'
+            });
+            state.pending = state.pending.filter(entry => entry.id !== id);
+          })) return;
+        proposalDetail(id, true);
+        announce('Pedido cancelado.');
+      }, 'Sim, cancelar pedido', 'Não, manter pedido');
+  }
 
+});
+modal.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeModal();
+});
+window.addEventListener('beforeunload', event => {
+  if (dirty) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
 window.addEventListener('hashchange', () => {
-  if (location.hash === '#conteudo') return;
-  page = 0;
+  if (cloudBusy) {
+    history.replaceState(null, '', activeHash);
+    return;
+  }
+  const destination = location.hash;
+  if (destination === '#conteudo') return;
+  const editorHash = editorCache && (editorCache.key.startsWith('book/') ? (editorCache.key ===
+      'book/new' ? '#criar' : '#editar/' + editorCache.key.split('/')[1]) : '#contribuir/' + editorCache
+    .key.split('/')[1]);
+  if (dirty && destination !== '#previsualizar' && destination !== editorHash) {
+    history.replaceState(null, '', activeHash);
+    navigate(destination);
+    return;
+  }
+  if (!['editar', 'criar', 'previsualizar'].includes(route().view)) page = 0;
   render();
 });
-
-render(false);
+loadLocalDrafts().then(() => render(false));

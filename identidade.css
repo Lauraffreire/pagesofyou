@@ -839,31 +839,6 @@ select {
   color: var(--paper);
 }
 
-.creation-site .library-page {
-  width: min(1250px, calc(100% - 40px));
-}
-
-.library-page .owned-bookshelves {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-}
-
-.library-page .shelved-book-cover {
-  height: 255px;
-  padding-bottom: 14px;
-}
-
-.library-page .shelved-book-cover .cover {
-  width: min(100%, 160px);
-  height: 224px;
-  color: var(--cover-ink);
-}
-
-.library-page .book-list-actions .badge {
-  background: var(--paper);
-  color: var(--green);
-  text-align: center;
-}
-
 /* A instalação ocupa um único ecrã, com a assinatura do site. */
 html:has(body.installation-site) {
   height: 100%;

@@ -27,7 +27,7 @@ BASELINE = '--baseline' in sys.argv
 
 def source_file(name):
     if BASELINE:
-        return subprocess.check_output(['git', 'show', 'HEAD:' + name], cwd=ROOT).decode('utf-8')
+        return subprocess.check_output(['git', 'show', 'e5ee347:' + name], cwd=ROOT).decode('utf-8')
     return (ROOT / name).read_text(encoding='utf-8')
 
 
@@ -217,25 +217,41 @@ localStorage.setItem('pages-of-you-v1', JSON.stringify({books: [{name: 'Outro li
   const result = document.createElement('pre');
   result.id = 'test-result';
   try {
+    while (!document.querySelector('#landing-title')) await new Promise(resolve => setTimeout(resolve, 20));
     const logo = document.querySelector('#landing-title a');
-    assert(document.querySelectorAll('.landing-shelf').length === 3 && logo.hash === '#biblioteca', 'Estante inicial');
+    assert(document.querySelectorAll('.landing-shelf').length === 3 && logo.hash === '#area', 'Estante inicial original');
     await navigate(logo.hash);
+    assert(main.querySelectorAll('.stack-book').length === 4, 'Área pessoal original');
+    await navigate('#meus-livros');
     const cards = () => [...document.querySelectorAll('.owned-bookshelves .shelved-book .button')];
     assert(cards().map(card => card.hash).join(',') === '#livro/marta,#livro/beatriz,#livro/rui,#livro/helena,#livro/joana,#livro/paulo,#livro/ines', 'Sete livros na prateleira da fase 2');
     const shelf = document.querySelector('.shelved-book-cover');
     assert(getComputedStyle(shelf, '::after').backgroundImage !== 'none' && cards()[0].textContent === 'Ver livro', 'Prateleira e botão de leitura');
-    const search = document.querySelector('#search');
-    search.value = 'ines';
-    search.dispatchEvent(new Event('input'));
-    assert(cards().length === 1 && cards()[0].hash === '#livro/ines', 'Pesquisa sem acentos');
-    await navigate('#livro/marta');
-    assert(main.textContent.includes('O vaso azul'), 'Primeira memória');
-    document.querySelector('[data-action="next"]').click();
-    assert(main.textContent.includes('A primeira colheita'), 'Segunda memória');
+    assert(!main.querySelector('input[type="search"], .filters'), 'Prateleira sem pesquisa nem filtros');
+    const back = main.querySelector('.back-link');
+    assert(back?.hash === '#area', 'Seta para voltar à área pessoal');
+    await navigate(back.hash);
+    assert(main.querySelector('.personal-book-stack'), 'Regresso à área pessoal');
+    await navigate('#criar');
+    assert(main.querySelector('form'), 'Formulário original de criação');
+    await navigate('#livro/rui');
+    const flipbook = main.querySelector('#flipbook');
+    assert(flipbook?.classList.contains('closed') && flipbook.textContent.includes('Rui Matos'), 'Leitor original com capa fechada');
+    const edit = main.querySelector('.review-actions a');
+    assert(edit?.hash === '#editar/rui' && edit.textContent === 'Editar livro', 'Botão original de edição');
+    assert(main.querySelector('.code-label')?.textContent === 'Código do livro: POY-DEMO-RUI', 'Código local do livro');
+    assert(!main.querySelector('.cover-symbol, .scrapbook-symbol'), 'Livro sem símbolos decorativos');
+    main.querySelector('#flip-next').click();
+    assert(flipbook.classList.contains('open') && flipbook.textContent.includes('O primeiro elétrico') &&
+      flipbook.textContent.includes('Um rolo por revelar'), 'Livro aberto na dupla página original');
+    main.querySelector('#flip-prev').click();
+    assert(flipbook.classList.contains('closed'), 'Seta anterior volta à capa');
+    await navigate(edit.hash);
+    assert(main.querySelector('#design-sheet'), 'O botão abre o editor original');
     await navigate('#livro/ausente');
     assert(main.querySelector('a').hash === '#biblioteca', 'Livro inexistente');
     assert(!window.PoyCloud && !testErrors.length, 'Sem Supabase nem erros JavaScript');
-    result.textContent = 'PASS - Estante, livros locais, pesquisa e leitura';
+    result.textContent = 'PASS - Estante, livros locais, navegação e leitura';
   } catch (error) {
     result.textContent = 'FAIL: ' + error.message + ' ' + testErrors.join(' ');
   }
