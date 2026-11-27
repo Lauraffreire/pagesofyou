@@ -89,12 +89,11 @@ function reader(id) {
   const book = bookById(id);
   if (!accessible(book)) return missing();
   page = Math.min(Math.max(page, 0), Math.max(book.memories.length - 1, 0));
-  if (phaseTwoBooks.some(example => example.id === id) || book.pages?.length || book.coverDesign ||
-      book.design || book.memories.some(memory => memory.design)) {
+  if (book.pages?.length || book.coverDesign || book.design || book.memories.some(memory => memory.design)) {
     renderBookPreview(book, false);
     return;
   }
-  main.innerHTML = '<div class="page reader-page">' + back('#meus-livros', 'Voltar aos meus livros') +
+  main.innerHTML = '<div class="page reader-page">' + back(owns(book) ? '#meus-livros' : '#inicio') +
     reading(book, book.memories[page]) + (book.memories.length > 1 ?
       '<div class="page-controls"><button class="button" data-action="previous" ' + (page === 0 ? 'disabled' : '') +
       '>Anterior</button><button class="button" data-action="next" ' + (page >= book.memories.length - 1 ? 'disabled' : '') +
@@ -116,7 +115,8 @@ function area() {
     '<nav class="personal-book-stack" aria-label="Op\u00e7\u00f5es da \u00e1rea pessoal">' +
     options.map(([href, title], index) => '<a class="stack-book stack-book-' + index + '" href="#' + href +
       '"><span>' + title + '</span><i aria-hidden="true"></i></a>').join('') +
-    '</nav></section>';
+    '</nav>' +
+    '<button type="button" class="text-button stack-logout" data-action="logout">Terminar sess\u00e3o</button></section>';
 }
 
 function myBooks() {
@@ -126,7 +126,7 @@ function myBooks() {
     '<h1>Os meus livros</h1>' + (books.length ? '<div class="owned-bookshelves">' + books.map(
         book => '<article class="shelved-book"><div class="shelved-book-cover"><div class="custom-book-thumbnail">' +
           designMarkup(book.coverDesign || defaultBookCover(book)) +
-          '</div></div><div class="book-list-actions"><span class="badge">' + (book.visibility === 'private' ? 'Privado' : phaseTwoBooks.some(example => example.id === book.id) ? 'Público — biblioteca e instalação' : 'Público — biblioteca desta sessão') + '</span><a class="button" href="#livro/' + e(book.id) + '" aria-label="Ver livro de ' + e(book.name) + '">Ver livro</a><button type="button" class="text-button danger" data-action="delete-book" data-id="' + e(book.id) + '">Eliminar livro</button></div></article>').join('') + '</div>' :
+          '</div></div><div class="book-list-actions"><span class="badge">' + (book.visibility === 'private' ? 'Privado — apenas a minha conta' : 'Público — biblioteca e instalação') + '</span><a class="button" href="#livro/' + e(book.id) + '" aria-label="Ver livro de ' + e(book.name) + '">Ver livro</a><button type="button" class="text-button danger" data-action="delete-book" data-id="' + e(book.id) + '">Eliminar livro</button></div></article>').join('') + '</div>' :
       '<p>Ainda não tem livros.</p>') + '</div>';
   const drafts = (state.bookDrafts || []).filter(item => item.ownerId === user.id);
   main.querySelector('.page').insertAdjacentHTML('beforeend',
@@ -145,9 +145,9 @@ function deleteSavedBook(id, isDraft) {
   if (!user || !allowed()) return;
   confirmDialog(isDraft ? 'Eliminar este rascunho?' : 'Eliminar este livro?',
     isDraft ? 'O rascunho será eliminado. O livro publicado mantém-se.' :
-    'O livro e os pedidos associados serão eliminados desta sessão. Esta ação não pode ser desfeita.', async () => {
+    'O livro e os pedidos associados serão eliminados online e deixarão de estar disponíveis nos dois sites. Esta ação não pode ser desfeita.', async () => {
       if (!user || !allowed()) return;
-      if (!await transaction(() => {
+      if (!await (isDraft ? localTransaction : transaction)(() => {
         if (isDraft) state.bookDrafts = (state.bookDrafts || []).filter(item => item.id !== id || item.ownerId !== user.id);
         else {
           state.books = state.books.filter(book => book.id !== id);
@@ -168,6 +168,7 @@ function deleteSavedBook(id, isDraft) {
 async function saveBookDraft() {
   if (draftSaving || !user || !editorCache?.key.startsWith('book/')) return false;
   draftSaving = true;
+  const generation = sessionGeneration;
   const wasInert = main.inert;
   main.inert = true;
   try {
@@ -181,7 +182,7 @@ async function saveBookDraft() {
   delete cache.designHistories;
   const bookId = cache.key.split('/')[1];
   if (bookId !== 'new' && !owns(bookById(bookId))) return false;
-  if (!await transaction(() => {
+  if (!await localTransaction(() => {
       state.bookDrafts ||= [];
       const item = {
         id,
@@ -194,6 +195,7 @@ async function saveBookDraft() {
       if (index < 0) state.bookDrafts.push(item);
       else state.bookDrafts[index] = item;
     })) return false;
+  if (generation !== sessionGeneration) return false;
   editorCache.savedDraftId = id;
   dirty = false;
   const status = document.querySelector('#draft-state');

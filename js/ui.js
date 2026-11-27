@@ -29,7 +29,7 @@ function bookById(id) {
 
 function cover(book) {
   if (book.coverDesign) return '<div class="cover custom-cover">' + designMarkup(book.coverDesign) + '</div>';
-  return `<div class="cover" style="color:${book.coverInk || '#fff8e8'};--cover:${/^#[a-f0-9]{6}$/i.test(book.color) ? book.color : '#697658'}"><small>PAGES OF YOU</small><span class="cover-name">${e(book.name)}</span></div>`;
+  return `<div class="cover" style="--cover:${/^#[a-f0-9]{6}$/i.test(book.color) ? book.color : '#697658'}"><small>PAGES OF YOU</small><span class="cover-name">${e(book.name)}</span><span class="cover-symbol" aria-hidden="true">${e(book.symbol || '✳')}</span></div>`;
 }
 
 function card(book, personal = false) {
@@ -75,7 +75,7 @@ function reading(book, memory, preview = false) {
   if (memory?.design) return '<div class="memory-composition">' + designMarkup(memory.design) +
     '<p class="memory-credit">Partilhada por ' + e(memory.author) + '</p></div>';
   if (book.design && !memory) return designMarkup(book.design);
-  return `<div class="reading ${book.layout === 'minimal' ? 'minimal' : ''}"><section class="dedication"><span class="eyebrow">${preview ? 'Pré-visualização' : 'Um livro de memórias'}</span><h2>${e(book.name)}</h2><p><em>${e(book.subtitle)}</em></p></section><section>${memory ? `<span class="eyebrow">Uma memória partilhada</span><h2>${e(memory.title)}</h2>${media(memory)}<p>${e(memory.text)}</p><small class="muted">Partilhada por ${e(memory.author)}</small>` : '<h2>Uma história por começar</h2><p>As primeiras memórias vão dar vida a estas páginas.</p>'}</section></div>`;
+  return `<div class="reading ${book.layout === 'minimal' ? 'minimal' : ''}"><section class="dedication"><span class="eyebrow">${preview ? 'Pré-visualização' : 'Um livro de memórias'}</span><h2>${e(book.name)}</h2><p><em>${e(book.subtitle)}</em></p><span aria-hidden="true">✳</span></section><section>${memory ? `<span class="eyebrow">Uma memória partilhada</span><h2>${e(memory.title)}</h2>${media(memory)}<p>${e(memory.text)}</p><small class="muted">Partilhada por ${e(memory.author)}</small>` : '<h2>Uma história por começar</h2><p>As primeiras memórias vão dar vida a estas páginas.</p>'}</section></div>`;
 }
 
 function editorForm(kind, book) {
@@ -85,8 +85,8 @@ function editorForm(kind, book) {
   form.innerHTML = isBook ?
     '<input type="hidden" name="name" value="' + e(book?.name || '') + '">' +
     '<div class="field"><label for="online-visibility">Quem pode consultar?</label>' +
-    '<select id="online-visibility" name="visibility"><option value="public">Público — biblioteca desta sessão</option>' +
-    '<option value="private">Privado — área pessoal desta sessão</option></select></div>' :
+    '<select id="online-visibility" name="visibility"><option value="public">Público — biblioteca e instalação</option>' +
+    '<option value="private">Privado — apenas a minha conta</option></select></div>' :
     '<div class="field"><label for="author">O seu nome e relação com a pessoa *</label>' +
     '<input id="author" name="author" required maxlength="90" autocomplete="name"></div>';
   form.insertAdjacentHTML('beforeend',
@@ -105,7 +105,7 @@ function about() {
     <h2>Um lugar para voltar, ao seu ritmo</h2>
     <p>Recordar pode trazer emoções diferentes. Pode parar a leitura a qualquer momento e regressar quando desejar. Não há reprodução automática de áudio ou vídeo.</p>
     <h2>Esta primeira versão</h2>
-    <p>Este é um projeto académico em HTML, CSS e JavaScript, com livros de exemplo locais. Os livros criados nesta demonstração ficam disponíveis durante a sessão. Os rascunhos ficam guardados neste navegador.</p>
+    <p>Este é um projeto académico em HTML, CSS e JavaScript, ligado ao Supabase. Os livros publicados são guardados online. Os livros públicos aparecem também na instalação; os privados ficam acessíveis apenas na conta responsável. Os rascunhos ficam guardados neste navegador.</p>
     <a class="button" href="#biblioteca">Explorar a biblioteca →</a>
     </article>`;
 }

@@ -243,8 +243,8 @@ function publishDraft() {
   confirmDialog(isBook ? (draft.id ? 'Tem a certeza que deseja guardar as alterações?' :
       'Tem a certeza que deseja publicar o livro?') : 'Tem a certeza que deseja enviar o pedido?',
     isBook ? (draft.values.visibility === 'public' ?
-      'O livro ficará disponível na biblioteca desta sessão.' :
-      'O livro ficará acessível na sua área pessoal durante esta sessão.') :
+      'O livro ficará disponível online e na instalação, para todas as pessoas.' :
+      'O livro será guardado online e ficará acessível apenas na sua conta.') :
     'A memória ficará pendente de revisão pelo responsável.', async () => {
       if (!user || !draft) return;
       if (isBook && draft.id && editorCache?.sourceRevision &&
@@ -262,7 +262,8 @@ function publishDraft() {
               id,
               ownerId: user.id,
               owner: true,
-              code: bookById(id)?.code || 'POY-' + id.slice(0, 8).toUpperCase()
+              code: bookById(id)?.code || 'POY-' + id.slice(0, 8).toUpperCase(),
+              symbol: '✳'
             };
             const existing = bookById(id);
             if (existing) Object.assign(existing, values);

@@ -153,7 +153,7 @@ function defaultBookCover(book = {}) {
     elements: [{
       id: 'cover-title', type: 'text', text: book.name || 'O meu livro',
       x: 55, y: 65, width: 490, height: 180, rotation: 0,
-      color: book.coverInk || '#ffffff', fontSize: 48, font: 'sans', align: 'left', bold: false
+      color: '#ffffff', fontSize: 48, font: 'sans', align: 'left', bold: false
     }]
   };
 }

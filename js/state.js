@@ -1,15 +1,22 @@
 /* Estado partilhado, sessão, permissões e utilitários de identificação. */
-const user = { id: 'phase-two-demo', name: 'Fase 2' };
-let state = {
-  books: structuredClone(phaseTwoBooks).map(book => ({
-    ...book,
-    ownerId: user.id
-  })),
-  pending: [],
-  history: [],
-  bookDrafts: []
-};
+const KEY = 'pages-of-you-v1';
+let legacyState;
+try {
+  legacyState = JSON.parse(localStorage.getItem(KEY));
+  if (legacyState && (!Array.isArray(legacyState.books) || !Array.isArray(legacyState.pending))) throw Error('Dados inválidos');
+} catch {
+  legacyState = null;
+}
+// A chave antiga nunca é sobrescrita: permite importar e recuperar o protótipo.
+let state = { books: [], pending: [], history: [], bookDrafts: [] };
+let cloudReady = false;
 let cloudBusy = false;
+let cloudLoading = false;
+let sessionGeneration = 0;
+let started = false;
+let recoveryMode = false;
+let authSubscription = null;
+let authOperation = false;
 let draftSaving = false;
 let filter = 'Todos';
 let query = '';
@@ -26,6 +33,8 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({
 } [c]));
 const e = escapeHTML;
 
+let user = null;
+let loginDestination = '#area';
 let dirty = false;
 let activeHash = location.hash || '#inicio';
 let editorCache = null;
