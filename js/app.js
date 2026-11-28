@@ -1,19 +1,14 @@
 /* Rotas, eventos da aplicação e arranque. Carregar depois dos restantes ficheiros. */
 function render(focus = true) {
   if (!started) {
-    main.innerHTML = '<div class="page"><p role="status">A ligar à biblioteca online…</p></div>';
+    main.innerHTML = '<div class="page"><p role="status">A abrir a biblioteca local…</p></div>';
     return;
   }
   const {
     view,
     id
   } = route();
-  const protectedViews = ['area', 'meus-livros', 'recebidas', 'enviadas', 'pedido', 'enviado', 'codigo',
-    'criar', 'editar', 'contribuir', 'previsualizar', 'rascunho'
-  ];
   main.dataset.section = ({ criar: 'create', 'meus-livros': 'my-books', recebidas: 'received', pedido: 'received', codigo: 'contribute', contribuir: 'contribute' })[view] || '';
-  const needsLogin = protectedViews.includes(view) && !user;
-  if (needsLogin) loginDestination = location.hash || '#area';
   if (modal.open) {
     modalCancel = null;
     modal.close();
@@ -24,9 +19,9 @@ function render(focus = true) {
     estante: library,
     livro: () => reader(id),
     area,
-    login: () => auth(),
-    registar: () => auth(true),
-    recuperar: recover,
+    login: area,
+    registar: area,
+    recuperar: area,
     'meus-livros': myBooks,
     recebidas: () => proposals(),
     enviadas: () => proposals(true),
@@ -40,7 +35,7 @@ function render(focus = true) {
     rascunho: () => resumeBookDraft(id),
     sobre: about
   };
-  (needsLogin ? auth : views[view] || missing)();
+  (views[view] || missing)();
   const titles = {
     inicio: 'Início',
     biblioteca: 'Biblioteca',
@@ -52,7 +47,7 @@ function render(focus = true) {
     recebidas: 'Memórias recebidas',
     enviadas: 'Propostas enviadas'
   };
-  document.title = (needsLogin ? 'Iniciar sessão' : titles[view] || 'Memórias') + ' — Pages of You';
+  document.title = (titles[view] || 'Memórias') + ' — Pages of You';
   activeHash = location.hash || '#inicio';
   if (focus) {
     main.focus();
@@ -81,9 +76,6 @@ document.addEventListener('click', async event => {
     updateResults();
   }
   if (action === 'close-modal') closeModal();
-  if (action === 'retry-cloud') await retryCloud();
-  if (action === 'import-local') importLocalBooks();
-  if (action === 'backup-local') downloadLegacyBackup();
   if (action === 'save-book-draft') await saveBookDraft();
   if (action === 'delete-book' || action === 'delete-book-draft') deleteSavedBook(id, action === 'delete-book-draft');
   if (action === 'clear-search') {
@@ -92,17 +84,6 @@ document.addEventListener('click', async event => {
     library();
     document.querySelector('#search').focus();
   }
-  if (action === 'logout') confirmDialog('Terminar sessão?',
-    'Os livros publicados continuam guardados na sua conta.', async () => {
-      authOperation = true;
-      try {
-        if (dirty && editorCache?.key.startsWith('book/') && !await saveBookDraft()) return;
-        PoyCloud.check(await PoyCloud.connection().auth.signOut({ scope: 'local' }));
-        await session(null);
-        navigate('#inicio', true);
-        announce('Sessão terminada.');
-      } finally { authOperation = false; }
-    }, 'Sim, terminar sessão');
   if (action === 'previous' || action === 'next') {
     page += action === 'next' ? 1 : -1;
     reader(route().id);
@@ -166,4 +147,4 @@ window.addEventListener('hashchange', () => {
   render();
 });
 render(false);
-bootstrapCloud();
+bootstrapLocal();

@@ -237,14 +237,14 @@ function publishDraft() {
   const isBook = draft.kind === 'book';
   const completionMessage = isBook
     ? (draft.id ? 'Alterações guardadas com sucesso.' : 'Livro publicado com sucesso.') +
-      (draft.values.visibility === 'private' ? ' O livro é privado e está acessível apenas na sua conta.' :
-        ' O livro é público e está disponível na biblioteca e na instalação.')
+      (draft.values.visibility === 'private' ? ' O livro aparece apenas em Os meus livros.' :
+        ' O livro aparece na biblioteca local.')
     : 'Pedido enviado com sucesso. Aguarda revisão do responsável.';
   confirmDialog(isBook ? (draft.id ? 'Tem a certeza que deseja guardar as alterações?' :
       'Tem a certeza que deseja publicar o livro?') : 'Tem a certeza que deseja enviar o pedido?',
     isBook ? (draft.values.visibility === 'public' ?
-      'O livro ficará disponível online e na instalação, para todas as pessoas.' :
-      'O livro será guardado online e ficará acessível apenas na sua conta.') :
+      'O livro ficará na biblioteca local.' :
+      'O livro será guardado neste navegador e aparecerá em Os meus livros.') :
     'A memória ficará pendente de revisão pelo responsável.', async () => {
       if (!user || !draft) return;
       if (isBook && draft.id && editorCache?.sourceRevision &&

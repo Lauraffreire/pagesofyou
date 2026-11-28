@@ -115,8 +115,7 @@ function area() {
     '<nav class="personal-book-stack" aria-label="Op\u00e7\u00f5es da \u00e1rea pessoal">' +
     options.map(([href, title], index) => '<a class="stack-book stack-book-' + index + '" href="#' + href +
       '"><span>' + title + '</span><i aria-hidden="true"></i></a>').join('') +
-    '</nav>' +
-    '<button type="button" class="text-button stack-logout" data-action="logout">Terminar sess\u00e3o</button></section>';
+    '</nav></section>';
 }
 
 function myBooks() {
@@ -126,7 +125,8 @@ function myBooks() {
     '<h1>Os meus livros</h1>' + (books.length ? '<div class="owned-bookshelves">' + books.map(
         book => '<article class="shelved-book"><div class="shelved-book-cover"><div class="custom-book-thumbnail">' +
           designMarkup(book.coverDesign || defaultBookCover(book)) +
-          '</div></div><div class="book-list-actions"><span class="badge">' + (book.visibility === 'private' ? 'Privado — apenas a minha conta' : 'Público — biblioteca e instalação') + '</span><a class="button" href="#livro/' + e(book.id) + '" aria-label="Ver livro de ' + e(book.name) + '">Ver livro</a><button type="button" class="text-button danger" data-action="delete-book" data-id="' + e(book.id) + '">Eliminar livro</button></div></article>').join('') + '</div>' :
+          '</div></div><div class="book-list-actions"><span class="badge">' + (book.visibility === 'private' ? 'Privado' : 'Público — biblioteca local') + '</span><a class="button" href="#livro/' + e(book.id) + '" aria-label="Ver livro de ' + e(book.name) + '">Ver livro</a>' +
+          '<button type="button" class="text-button danger" data-action="delete-book" data-id="' + e(book.id) + '">Eliminar livro</button></div></article>').join('') + '</div>' :
       '<p>Ainda não tem livros.</p>') + '</div>';
   const drafts = (state.bookDrafts || []).filter(item => item.ownerId === user.id);
   main.querySelector('.page').insertAdjacentHTML('beforeend',
@@ -145,7 +145,7 @@ function deleteSavedBook(id, isDraft) {
   if (!user || !allowed()) return;
   confirmDialog(isDraft ? 'Eliminar este rascunho?' : 'Eliminar este livro?',
     isDraft ? 'O rascunho será eliminado. O livro publicado mantém-se.' :
-    'O livro e os pedidos associados serão eliminados online e deixarão de estar disponíveis nos dois sites. Esta ação não pode ser desfeita.', async () => {
+    'O livro e os pedidos associados serão eliminados deste navegador. Esta ação é definitiva.', async () => {
       if (!user || !allowed()) return;
       if (!await (isDraft ? localTransaction : transaction)(() => {
         if (isDraft) state.bookDrafts = (state.bookDrafts || []).filter(item => item.id !== id || item.ownerId !== user.id);

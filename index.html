@@ -7,14 +7,12 @@
     <title>Pages of You — Histórias que ficam</title>
     <link rel="stylesheet" href="css/estilos.css">
     <link rel="stylesheet" href="identidade.css">
-    <script src="supabase/vendor/supabase-2.49.8.js" defer></script>
-    <script src="supabase/config.js" defer></script>
-    <script src="supabase/client.js" defer></script>
+    <script src="js/dados.js" defer></script>
     <script src="js/objects.js" defer></script>
     <script src="js/drafts.js" defer></script>
     <script src="js/state.js" defer></script>
     <script src="js/ui.js" defer></script>
-    <script src="js/cloud.js" defer></script>
+    <script src="js/local.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="js/views.js" defer></script>
     <script src="js/designer.js" defer></script>
@@ -38,7 +36,6 @@
     </main>
     <aside id="cloud-notice" class="cloud-notice" role="status" hidden>
       <span id="cloud-message"></span>
-      <button type="button" class="text-button" data-action="retry-cloud">Voltar a tentar</button>
     </aside>
     <dialog id="modal" aria-labelledby="modal-title">
       <div id="modal-content">

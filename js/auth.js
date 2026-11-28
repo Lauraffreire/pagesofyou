@@ -40,7 +40,7 @@ function confirmDialog(title, text, callback, yes = 'Sim, confirmar', no = 'Não
     modalCancel = null;
     modal.close();
     try { await callback(); }
-    catch (error) { cloudNotice(PoyCloud.message(error)); }
+    catch (error) { cloudNotice(error.message); }
   };
 }
 

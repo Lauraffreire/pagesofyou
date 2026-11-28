@@ -101,11 +101,8 @@ CHECKS = """
     assert(document.querySelector('#book-results'), 'Biblioteca e pesquisa');
     capture('biblioteca');
     await go('#criar');
-    assert(main.querySelector('input[type="password"]'), 'Criação protegida por autenticação');
-    capture('login');
-    await session({id: 'test-owner', email: 'teste@example.test', user_metadata: {name: 'Teste'}});
-    await go('#criar');
     const form = document.querySelector('#book-start-form');
+    assert(form && user.id === 'phase-two-local', 'Criar sem autenticação online');
     form.elements.creatorName.value = 'Teste';
     form.elements.name.value = 'Pessoa de teste';
     form.elements.relationship.value = 'Amiga';
@@ -162,13 +159,13 @@ CHECKS = """
     publishDraft();
     document.querySelector('#confirm-operation').click();
     await wait();
-    const book = state.books[0];
-    assert(book?.name === 'Pessoa de teste', 'Publicar livro no serviço simulado');
+    const book = state.books.find(item => item.name === 'Pessoa de teste');
+    const stored = await PoyDraftStore.readCollection();
+    assert(book && stored.books.some(item => item.id === book.id), 'Publicar e guardar livro no navegador');
     assert(book.spine?.format === 'terra-lines' && book.spine.background === '#345678' &&
       book.spine.patternColor === '#fedcba' && book.spine.color === '#ffffff', 'Publicar detalhes e cores da lombada');
     await go('#livro/' + book.id);
     assert(main.textContent.includes(book.name) || main.querySelector('.book-preview, .book-reader, .design-sheet'), 'Leitura do livro');
-    await session({id: 'test-collaborator', email: 'outra@example.test', user_metadata: {name: 'Outra pessoa'}});
     await go('#contribuir/' + book.id);
     const memoryForm = document.querySelector('#memory-form');
     assert(memoryForm && document.querySelector('#design-sheet'), 'Editor de colaboração');
@@ -181,7 +178,6 @@ CHECKS = """
     document.querySelector('#confirm-operation').click();
     await wait();
     assert(state.pending.length === 1, 'Enviar proposta para revisão');
-    await session({id: 'test-owner', email: 'teste@example.test', user_metadata: {name: 'Teste'}});
     await go('#recebidas');
     assert(main.textContent.includes('Outra pessoa'), 'Consultar propostas recebidas');
     const proposal = state.pending[0];

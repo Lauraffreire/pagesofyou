@@ -1,7 +1,7 @@
 /* Componentes de apresentação, formulários e mensagens acessíveis. */
 async function save() {
   try {
-    if (user) await PoyDraftStore.write(user.id, state.bookDrafts || []);
+    await PoyDraftStore.writeCollection(state);
     return true;
   } catch {
     announce('Não foi possível guardar. O armazenamento do navegador pode estar cheio ou desativado.');
@@ -85,8 +85,8 @@ function editorForm(kind, book) {
   form.innerHTML = isBook ?
     '<input type="hidden" name="name" value="' + e(book?.name || '') + '">' +
     '<div class="field"><label for="online-visibility">Quem pode consultar?</label>' +
-    '<select id="online-visibility" name="visibility"><option value="public">Público — biblioteca e instalação</option>' +
-    '<option value="private">Privado — apenas a minha conta</option></select></div>' :
+    '<select id="online-visibility" name="visibility"><option value="public">Público — biblioteca deste navegador</option>' +
+    '<option value="private">Privado — apenas em Os meus livros</option></select></div>' :
     '<div class="field"><label for="author">O seu nome e relação com a pessoa *</label>' +
     '<input id="author" name="author" required maxlength="90" autocomplete="name"></div>';
   form.insertAdjacentHTML('beforeend',
@@ -105,7 +105,7 @@ function about() {
     <h2>Um lugar para voltar, ao seu ritmo</h2>
     <p>Recordar pode trazer emoções diferentes. Pode parar a leitura a qualquer momento e regressar quando desejar. Não há reprodução automática de áudio ou vídeo.</p>
     <h2>Esta primeira versão</h2>
-    <p>Este é um projeto académico em HTML, CSS e JavaScript, ligado ao Supabase. Os livros publicados são guardados online. Os livros públicos aparecem também na instalação; os privados ficam acessíveis apenas na conta responsável. Os rascunhos ficam guardados neste navegador.</p>
+    <p>Na Fase 2, o site e a instalação são demonstrações. Os livros, as memórias e os rascunhos criados no site ficam guardados neste navegador.</p>
     <a class="button" href="#biblioteca">Explorar a biblioteca →</a>
     </article>`;
 }

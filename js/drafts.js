@@ -41,5 +41,7 @@ window.PoyDraftStore = (() => {
     // Apaga a cópia antiga apenas depois da transação confirmada.
     try { localStorage.removeItem('poy-online-drafts-v1:' + owner); } catch { /* Cópia principal segura. */ }
   }
-  return { read, write };
+  const readCollection = () => access('phase-two-collection', null, false);
+  const writeCollection = collection => access('phase-two-collection', collection, true);
+  return { read, write, readCollection, writeCollection };
 })();
